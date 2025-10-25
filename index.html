@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Desain Komunikasi Visual - Kelas XI</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-x: hidden;
+            color: #333;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        .container {
+            min-height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .quiz-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            transform: translateY(50px);
+            opacity: 0;
+            animation: slideUp 0.8s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            min-width: 120px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .question-container {
+            display: none;
+            text-align: left;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .question-number {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .score {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .question {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .options {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            margin-bottom: 15px;
+            border-radius: 15px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 2px solid #e9ecef;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .option:hover {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+            border-color: #667eea;
+        }
+
+        .option:hover::before {
+            left: 100%;
+        }
+
+        .option.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .option.correct {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border-color: #28a745;
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.3);
+            animation: correctPulse 0.6s ease-out;
+        }
+
+        .option.incorrect {
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+            color: white;
+            border-color: #dc3545;
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 10px 30px rgba(220, 53, 69, 0.3);
+            animation: incorrectShake 0.6s ease-out;
+        }
+
+        @keyframes correctPulse {
+            0% { transform: translateY(-2px) scale(1.01); }
+            50% { transform: translateY(-4px) scale(1.05); }
+            100% { transform: translateY(-2px) scale(1.01); }
+        }
+
+        @keyframes incorrectShake {
+            0%, 100% { transform: translateY(-2px) scale(1.01) translateX(0); }
+            25% { transform: translateY(-2px) scale(1.01) translateX(-5px); }
+            75% { transform: translateY(-2px) scale(1.01) translateX(5px); }
+        }
+
+        .option label {
+            display: flex;
+            align-items: center;
+            padding: 20px 25px;
+            cursor: pointer;
+            font-weight: 500;
+            position: relative;
+            z-index: 2;
+        }
+
+        .option-letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 14px;
+            margin-right: 15px;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .option:hover .option-letter {
+            transform: rotate(360deg) scale(1.1);
+        }
+
+        .option.selected .option-letter,
+        .option.correct .option-letter,
+        .option.incorrect .option-letter {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .option-text {
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+        }
+
+        .result-score {
+            font-size: 48px;
+            font-weight: 700;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .result-message {
+            font-size: 20px;
+            margin-bottom: 30px;
+            color: #666;
+        }
+
+        .admin-panel {
+            display: none;
+            text-align: left;
+        }
+
+        .admin-stats {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .floating-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .shape {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape:nth-child(1) {
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            top: 60%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .shape:nth-child(3) {
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .quiz-card {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .question {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-shapes">
+        <div class="shape" style="width: 100px; height: 100px; background: linear-gradient(45deg, #667eea, #764ba2); border-radius: 50%;"></div>
+        <div class="shape" style="width: 80px; height: 80px; background: linear-gradient(45deg, #764ba2, #667eea); border-radius: 20px;"></div>
+        <div class="shape" style="width: 60px; height: 60px; background: linear-gradient(45deg, #667eea, #764ba2); clip-path: polygon(50% 0%, 0% 100%, 100% 100%);"></div>
+    </div>
+
+    <div class="container">
+        <div class="quiz-card">
+            <!-- Welcome Screen -->
+            <div id="welcomeScreen">
+                <div class="logo">🎨</div>
+                <h1>Kuis Desain Komunikasi Visual</h1>
+                <p class="subtitle">Kelas XI — Prinsip Dasar Desain dan Perangkat Lunak Desain</p>
+                
+                <input type="text" id="studentName" class="name-input" placeholder="Masukkan nama Anda..." maxlength="50">
+                
+                <div>
+                    <button class="btn" onclick="startQuiz()">Mulai Kuis</button>
+                    <button class="btn" onclick="showAdminLogin()" style="background: linear-gradient(45deg, #6c757d, #495057);">Admin</button>
+                </div>
+            </div>
+
+            <!-- Admin Login -->
+            <div id="adminLogin" class="hidden">
+                <div class="logo">🔐</div>
+                <h1>Login Admin</h1>
+                <input type="password" id="adminPassword" class="name-input" placeholder="Masukkan password admin...">
+                <div>
+                    <button class="btn" onclick="checkAdminPassword()">Login</button>
+                    <button class="btn" onclick="backToWelcome()" style="background: linear-gradient(45deg, #6c757d, #495057);">Kembali</button>
+                </div>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quizScreen" class="question-container">
+                <div class="question-header">
+                    <div class="question-number">Soal <span id="currentQuestion">1</span> dari <span id="totalQuestions">10</span></div>
+                    <div class="score">Skor: <span id="currentScore">0</span></div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress" id="progressBar"></div>
+                </div>
+                
+                <div class="question" id="questionText"></div>
+                
+                <ul class="options" id="optionsList"></ul>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Soal Berikutnya</button>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="resultScreen" class="result-container">
+                <div class="logo">🏆</div>
+                <div class="result-score" id="finalScore">0/10</div>
+                <div class="result-message" id="resultMessage"></div>
+                <div style="margin-bottom: 20px;">
+                    <strong>Nama:</strong> <span id="resultName"></span>
+                </div>
+                <button class="btn" onclick="restartQuiz()">Ulangi Kuis</button>
+            </div>
+
+            <!-- Admin Panel -->
+            <div id="adminPanel" class="admin-panel hidden">
+                <div class="logo">📊</div>
+                <h1>Panel Admin</h1>
+                
+                <div class="admin-stats">
+                    <h3>Statistik Kuis</h3>
+                    <div class="stat-item">
+                        <span>Total Peserta:</span>
+                        <span id="totalParticipants">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Rata-rata Skor:</span>
+                        <span id="averageScore">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Skor Tertinggi:</span>
+                        <span id="highestScore">0</span>
+                    </div>
+                </div>
+
+                <div class="admin-stats">
+                    <h3>Riwayat Peserta</h3>
+                    <div id="participantHistory"></div>
+                </div>
+
+                <div style="text-align: center;">
+                    <button class="btn" onclick="clearData()" style="background: linear-gradient(45deg, #dc3545, #fd7e14);">Hapus Data</button>
+                    <button class="btn" onclick="backToWelcome()">Kembali</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Prinsip desain yang menekankan keseimbangan antara elemen disebut…",
+                options: ["Unity", "Balance", "Emphasis", "Contrast"],
+                correct: 1
+            },
+            {
+                question: "Unsur visual yang menghubungkan bentuk dan arah disebut…",
+                options: ["Warna", "Tekstur", "Ruang", "Garis"],
+                correct: 3
+            },
+            {
+                question: "Prinsip kontras digunakan untuk…",
+                options: ["Menyatukan elemen yang sejenis", "Menonjolkan perbedaan antar elemen", "Menjaga keseimbangan warna", "Mengatur ukuran objek"],
+                correct: 1
+            },
+            {
+                question: "Software yang biasa digunakan untuk desain vektor adalah…",
+                options: ["Adobe Photoshop", "Corel PhotoPaint", "Adobe Premiere", "Adobe Illustrator"],
+                correct: 3
+            },
+            {
+                question: "Raster image adalah gambar yang tersusun dari…",
+                options: ["Titik atau pixel", "Garis", "Vektor", "Warna solid"],
+                correct: 0
+            },
+            {
+                question: "Dalam prinsip desain, unity berarti…",
+                options: ["Perbedaan ukuran antar elemen", "Pemilihan warna cerah", "Kesatuan elemen yang harmonis", "Komposisi tidak simetris"],
+                correct: 2
+            },
+            {
+                question: "Shortcut umum untuk \"Save As\" di komputer adalah…",
+                options: ["Ctrl + A", "Ctrl + S", "Ctrl + P", "Ctrl + Shift + S"],
+                correct: 3
+            },
+            {
+                question: "Fungsi utama \"layer\" dalam perangkat lunak desain adalah…",
+                options: ["Mengatur dan memisahkan elemen desain", "Menyimpan data proyek", "Meningkatkan resolusi", "Mewarnai gambar"],
+                correct: 0
+            },
+            {
+                question: "Format file gambar yang mendukung transparansi adalah…",
+                options: ["JPG", "PNG", "BMP", "TIFF"],
+                correct: 1
+            },
+            {
+                question: "Dalam desain poster, teks utama yang menarik perhatian disebut…",
+                options: ["Caption", "Body text", "Footer", "Header"],
+                correct: 3
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let studentName = '';
+        let quizData = JSON.parse(localStorage.getItem('quizData')) || [];
+
+        function startQuiz() {
+            const nameInput = document.getElementById('studentName').value.trim();
+            if (!nameInput) {
+                alert('Silakan masukkan nama Anda terlebih dahulu!');
+                return;
+            }
+            
+            studentName = nameInput;
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('quizScreen').style.display = 'block';
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedAnswer = null;
+            
+            document.getElementById('totalQuestions').textContent = questions.length;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsList = document.getElementById('optionsList');
+            optionsList.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const li = document.createElement('li');
+                li.className = 'option';
+                li.innerHTML = `
+                    <label>
+                        <input type="radio" name="answer" value="${index}" style="display: none;">
+                        <span class="option-letter">${String.fromCharCode(65 + index)}</span>
+                        <span class="option-text">${option}</span>
+                    </label>
+                `;
+                li.onclick = () => selectAnswer(index, li);
+                optionsList.appendChild(li);
+            });
+            
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            document.getElementById('nextBtn').style.display = 'none';
+            selectedAnswer = null;
+        }
+
+        function selectAnswer(answerIndex, optionElement) {
+            if (selectedAnswer !== null) return;
+            
+            selectedAnswer = answerIndex;
+            const question = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === answerIndex && index !== question.correct) {
+                    option.classList.add('incorrect');
+                } else {
+                    option.style.opacity = '0.5';
+                }
+            });
+            
+            if (answerIndex === question.correct) {
+                score++;
+                document.getElementById('currentScore').textContent = score;
+            }
+            
+            setTimeout(() => {
+                document.getElementById('nextBtn').style.display = 'inline-block';
+            }, 1000);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            document.getElementById('finalScore').textContent = `${score}/${questions.length}`;
+            document.getElementById('resultName').textContent = studentName;
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = '🌟 Luar biasa! Anda menguasai materi dengan sangat baik!';
+            } else if (percentage >= 80) {
+                message = '👏 Bagus sekali! Pemahaman Anda sangat baik!';
+            } else if (percentage >= 70) {
+                message = '👍 Baik! Terus tingkatkan pemahaman Anda!';
+            } else if (percentage >= 60) {
+                message = '📚 Cukup baik, masih perlu belajar lebih giat!';
+            } else {
+                message = '💪 Jangan menyerah! Pelajari kembali materinya!';
+            }
+            
+            document.getElementById('resultMessage').textContent = message;
+            
+            // Save to localStorage
+            const quizResult = {
+                name: studentName,
+                score: score,
+                total: questions.length,
+                percentage: percentage,
+                date: new Date().toLocaleString('id-ID')
+            };
+            
+            quizData.push(quizResult);
+            localStorage.setItem('quizData', JSON.stringify(quizData));
+        }
+
+        function restartQuiz() {
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('welcomeScreen').style.display = 'block';
+            document.getElementById('studentName').value = '';
+        }
+
+        function showAdminLogin() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('adminLogin').classList.remove('hidden');
+        }
+
+        function checkAdminPassword() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === '11022007') {
+                document.getElementById('adminLogin').classList.add('hidden');
+                document.getElementById('adminPanel').classList.remove('hidden');
+                loadAdminData();
+            } else {
+                alert('Password salah!');
+                document.getElementById('adminPassword').value = '';
+            }
+        }
+
+        function loadAdminData() {
+            const data = JSON.parse(localStorage.getItem('quizData')) || [];
+            
+            document.getElementById('totalParticipants').textContent = data.length;
+            
+            if (data.length > 0) {
+                const totalScore = data.reduce((sum, item) => sum + item.percentage, 0);
+                const averageScore = Math.round(totalScore / data.length);
+                const highestScore = Math.max(...data.map(item => item.percentage));
+                
+                document.getElementById('averageScore').textContent = averageScore + '%';
+                document.getElementById('highestScore').textContent = highestScore + '%';
+                
+                const historyDiv = document.getElementById('participantHistory');
+                historyDiv.innerHTML = '';
+                
+                data.slice(-10).reverse().forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'stat-item';
+                    div.innerHTML = `
+                        <span><strong>${item.name}</strong><br><small>${item.date}</small></span>
+                        <span>${item.score}/${item.total} (${item.percentage}%)</span>
+                    `;
+                    historyDiv.appendChild(div);
+                });
+            } else {
+                document.getElementById('averageScore').textContent = '0%';
+                document.getElementById('highestScore').textContent = '0%';
+                document.getElementById('participantHistory').innerHTML = '<p style="text-align: center; color: #666;">Belum ada data peserta</p>';
+            }
+        }
+
+        function clearData() {
+            if (confirm('Apakah Anda yakin ingin menghapus semua data?')) {
+                localStorage.removeItem('quizData');
+                quizData = [];
+                loadAdminData();
+                alert('Data berhasil dihapus!');
+            }
+        }
+
+        function backToWelcome() {
+            document.getElementById('adminLogin').classList.add('hidden');
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('welcomeScreen').style.display = 'block';
+            document.getElementById('adminPassword').value = '';
+        }
+
+        // Initialize
+        document.getElementById('studentName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                startQuiz();
+            }
+        });
+
+        document.getElementById('adminPassword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAdminPassword();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99404ee956b87d63',t:'MTc2MTM4MDU2OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
